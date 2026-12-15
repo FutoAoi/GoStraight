@@ -1,9 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
+using VContainer;
 using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour, IKnockbackReceiver
 {
+    private SoundManager _sound;
+
+    [Inject]
+    private void Construct(SoundManager sound) => _sound = sound;
+
     public Vector2 MoveInput;
     public Vector3 MoveDirection { get; private set; }
 
@@ -15,12 +21,16 @@ public class PlayerMovement : MonoBehaviour, IKnockbackReceiver
     [SerializeField] private Transform _camera;
     [SerializeField] private PlayerAnimation _playerAnimation;
     [SerializeField] private AnimationCurve _accelerationCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [SerializeField, Min(0.1f)] private float _footstepDistance = 1.75f;
 
 
     private float _currentSpeed;
     private float _accelerationProgress;
     private Rigidbody _rigidbody;
     private PlayerCombat _combat;
+    private PlayerJamp _jump;
+    private Vector3 _lastFootstepPosition;
+    private float _distanceSinceFootstep;
     private Vector3 _knockbackDirection;
     private float _knockbackDistance, _knockbackDuration, _knockbackElapsed;
     public bool IsKnockedBack { get; private set; }
@@ -31,6 +41,8 @@ public class PlayerMovement : MonoBehaviour, IKnockbackReceiver
     {
         _rigidbody = GetComponent<Rigidbody>();
         _combat = GetComponent<PlayerCombat>();
+        _jump = GetComponent<PlayerJamp>();
+        _lastFootstepPosition = _rigidbody.position;
         if (_playerAnimation == null) _playerAnimation = GetComponent<PlayerAnimation>();
         // 壁へ押し付けた際の摩擦で、横移動や落下が止まらないようにする。
         _movementMaterial = new PhysicsMaterial("PlayerFrictionless")
@@ -61,6 +73,8 @@ public class PlayerMovement : MonoBehaviour, IKnockbackReceiver
         _currentSpeed = 0f;
         _accelerationProgress = 0f;
         MoveDirection = Vector3.zero;
+        _lastFootstepPosition = _rigidbody.position;
+        _distanceSinceFootstep = 0f;
         _wallNormals.Clear();
     }
 
@@ -71,6 +85,7 @@ public class PlayerMovement : MonoBehaviour, IKnockbackReceiver
 
     private void FixedUpdate()
     {
+        UpdateFootsteps();
         if (_combat != null && _combat.IsHitStopped) return;
         if (IsKnockedBack)
         {
@@ -117,6 +132,28 @@ public class PlayerMovement : MonoBehaviour, IKnockbackReceiver
 
         var velocity = MoveDirection * _currentSpeed;
         ApplyHorizontalVelocity(velocity);
+    }
+
+    private void UpdateFootsteps()
+    {
+        Vector3 position = _rigidbody.position;
+        Vector3 displacement = position - _lastFootstepPosition;
+        _lastFootstepPosition = position;
+        displacement.y = 0f;
+        float distance = displacement.magnitude;
+        if (IsKnockedBack || _jump == null || !_jump.IsGrounded || _jump.IsPreparingJump ||
+            (_combat != null && (_combat.IsAttacking || _combat.IsHitStopped)) ||
+            (_playerAnimation != null && _playerAnimation.IsTakingDamage) ||
+            distance < 0.001f || distance > _maxSpeed * Time.fixedDeltaTime * 2f)
+        {
+            _distanceSinceFootstep = 0f;
+            return;
+        }
+
+        _distanceSinceFootstep += distance;
+        if (_distanceSinceFootstep < _footstepDistance) return;
+        _distanceSinceFootstep -= _footstepDistance;
+        _sound?.PlayFootstep();
     }
 
     // 通常移動と攻撃の踏み込みが、同じ壁滑り処理を使う。

@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -33,10 +34,11 @@ public sealed class GameMenuController : MonoBehaviour, IGameMenuView
     public bool IsTitleScene => _isTitleScene;
     public string GameScene => _gameScene;
     public string TitleScene => _titleScene;
-    public static bool IsGamePaused => UnityUiSession.IsPausedGlobally;
     public event Action StartRequested, SettingsRequested, SettingsBackRequested, ResumeRequested,
         PauseRequested, TitleRequested, QuitRequested, BackRequested;
     public event Action<float> MasterChanged, BgmChanged, SeChanged;
+    public event Action CrystalResetRequested;
+    private Button _crystalResetButton;
     private bool _initialized, _busy;
     private Selectable[] _selectables;
     private bool[] _originalInteractable;
@@ -49,15 +51,44 @@ public sealed class GameMenuController : MonoBehaviour, IGameMenuView
         EnsureEventSystem();
         Bind(_startButton, StartGame);
         Bind(_titleSettingsButton, OpenSettings);
-        Bind(_quitButton, Quit);
+        //Bind(_quitButton, Quit);
         Bind(_resumeButton, Resume);
         Bind(_pauseSettingsButton, OpenSettings);
         Bind(_returnTitleButton, ReturnToTitle);
+        CreateCrystalResetButton();
         Bind(_settingsBackButton, CloseSettings);
         BindSlider(_masterSlider, OnMasterChanged);
         BindSlider(_bgmSlider, OnBgmChanged);
         BindSlider(_seSlider, OnSeChanged);
     }
+
+    private void CreateCrystalResetButton()
+    {
+        if (_settingsBackButton == null) return;
+
+        var back = (RectTransform)_settingsBackButton.transform;
+        var backLabel = back.GetComponentInChildren<TMP_Text>(true);
+        if (backLabel == null) return;
+        _crystalResetButton = Instantiate(_settingsBackButton, back.parent, false);
+        _crystalResetButton.name = "Reset Crystal Color Button";
+        var reset = (RectTransform)_crystalResetButton.transform;
+        reset.anchoredPosition = back.anchoredPosition + Vector2.left * 80f;
+        reset.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 260f);
+        back.anchoredPosition += Vector2.right * 135f;
+        back.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 150f);
+
+        var label = reset.GetComponentInChildren<TMP_Text>(true);
+        label.text = "RESET CRYSTAL COLOR";
+        label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 244f);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 15f;
+        label.fontSizeMax = 24f;
+
+        backLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 134f);
+        Bind(_crystalResetButton, ResetCrystal);
+    }
+
+    private void ResetCrystal() => CrystalResetRequested?.Invoke();
     private static void Bind(Button button, UnityEngine.Events.UnityAction action)
     {
         if (button != null) button.onClick.AddListener(action);
@@ -155,6 +186,7 @@ public sealed class GameMenuController : MonoBehaviour, IGameMenuView
         Unbind(_quitButton, Quit); Unbind(_resumeButton, Resume);
         Unbind(_pauseSettingsButton, OpenSettings); Unbind(_returnTitleButton, ReturnToTitle);
         Unbind(_settingsBackButton, CloseSettings);
+        Unbind(_crystalResetButton, ResetCrystal);
         if (_masterSlider != null) _masterSlider.onValueChanged.RemoveListener(OnMasterChanged);
         if (_bgmSlider != null) _bgmSlider.onValueChanged.RemoveListener(OnBgmChanged);
         if (_seSlider != null) _seSlider.onValueChanged.RemoveListener(OnSeChanged);

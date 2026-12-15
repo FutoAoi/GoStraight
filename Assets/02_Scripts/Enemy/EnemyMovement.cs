@@ -1,11 +1,24 @@
 using UnityEngine;
 using UnityEngine.AI;
+using VContainer;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(NavMeshAgent), typeof(Health))]
 public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 {
+    private SoundManager _sound;
+    private UnityUiSession _session;
+
+    [Inject]
+    private void Construct(SoundManager sound, UnityUiSession session)
+    {
+        _sound = sound;
+        _session = session;
+    }
+
     public enum State { Wander, Chase, Knockback, Attack, ChargeWindup, Charge }
+    private enum AttackPhase { Windup, Punch, SecondPunchGap }
+
     [Header("Wandering area (spawn point when unset)")]
     [SerializeField] private Transform _areaCenter;
     [SerializeField, Min(0.5f)] private float _wanderRadius = 8f;
@@ -17,6 +30,7 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
     [SerializeField, Min(0.1f)] private float _loseRadius = 10f;
     [SerializeField, Range(0f, 360f)] private float _viewAngle = 180f;
     [SerializeField] private LayerMask _obstacleLayers;
+    [SerializeField, Min(0.1f)] private float _attackerMemory = 3f;
     [SerializeField, Min(0.1f)] private float _chaseSpeed = 3.5f;
     [SerializeField, Min(0f)] private float _stopDistance = 1.5f;
     [Header("Close range attack")]
@@ -44,6 +58,8 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
     [SerializeField, Min(0f)] private float _doublePunchAdvanceDistance = 2.5f;
     [Header("Knockback multiplier (0 = immune)")]
     [SerializeField, Min(0f)] private float _knockbackMultiplier = 1f;
+    [SerializeField] private bool _immuneToHitReactions;
+    public bool ImmuneToHitReactions => _immuneToHitReactions;
     public State CurrentState { get; private set; }
     private NavMeshAgent _agent;
     private Health _health;
@@ -51,15 +67,16 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
     private Vector3 _knockbackDirection;
     private float _knockbackDistance, _knockbackDuration, _knockbackElapsed;
     private float _waitUntil, _nextPathUpdate, _nextPlayerSearch, _nextNavMeshRetry;
+    private float _rememberAttackerUntil;
+    private Vector3 _lastAttackerPosition;
     private NavMeshPath _path;
     private float _closeTime, _nextAttackTime, _recoveryUntil;
-    private bool _attackLanded;
+    private AttackPhase _attackPhase;
+    private bool _attackHitResolved;
     private int _punchesRemaining;
-    private bool _waitingSecondPunch;
     private float _secondPunchAt, _comboAdvanceRemaining;
     private float _chargeUntil, _chargeRemaining, _nextChargeTime;
     private Vector3 _chargeDirection;
-    private bool _attackAnimationStarted;
     private float _attackAnimationStartTime;
     private Animator _animator;
     private int _animationState;
@@ -109,12 +126,12 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     private void LateUpdate()
     {
-        if (GameMenuController.IsGamePaused) return;
+        if (_session?.IsPaused == true) return;
         if (_hitStop.IsStopped) return;
         if (_health.IsDead || _animator == null || _animator.runtimeAnimatorController == null) return;
         string state = ActionTime < _hitAnimationUntil || CurrentState == State.Knockback ? "Hit" :
             CurrentState == State.Charge ? "Run" :
-            CurrentState == State.Attack && _attackAnimationStarted ? "Attack" :
+            CurrentState == State.Attack && _attackPhase == AttackPhase.Punch ? "Attack" :
             Ready && _agent.velocity.sqrMagnitude > 0.01f ? "Walk" : "Idle";
         int hash = Animator.StringToHash("Base Layer." + state);
         if (state == "Run" && !_animator.HasState(0, hash)) hash = Animator.StringToHash("Base Layer.Walk");
@@ -125,53 +142,87 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     private void Update()
     {
-        if (GameMenuController.IsGamePaused) return;
-        if (_hitStop.IsStopped) return;
-        if (_health.IsDead || !_agent.enabled) return;
-        if (!Ready)
+        if (_session?.IsPaused == true || _hitStop.IsStopped || _health.IsDead || !_agent.enabled) return;
+        if (!EnsureOnNavMesh()) return;
+
+        switch (CurrentState)
         {
-            if (ActionTime < _nextNavMeshRetry) return;
-            _nextNavMeshRetry = ActionTime + 0.5f;
-            if (!NavMesh.SamplePosition(transform.position, out var ground, 3f, _agent.areaMask) ||
-                !_agent.Warp(ground.position)) return;
-            ChangeState(State.Wander);
+            case State.Wander:
+            case State.Chase:
+                TickLocomotion();
+                break;
+            case State.Attack:
+                TickAttack();
+                break;
+            case State.ChargeWindup:
+                TickChargeWindup();
+                break;
+            case State.Charge:
+                TickCharge();
+                break;
+            case State.Knockback:
+                TickKnockback();
+                break;
         }
-        if (CurrentState == State.Knockback) { TickKnockback(); return; }
-        if (CurrentState == State.ChargeWindup || CurrentState == State.Charge) { TickCharge(); return; }
-        if (CurrentState == State.Attack) { TickAttack(); return; }
-        if (_player == null && ActionTime >= _nextPlayerSearch)
-        {
-            _nextPlayerSearch = ActionTime + 1f;
-            var player = FindAnyObjectByType<PlayerCombat>();
-            if (player != null) _player = player.transform;
-        }
+    }
+
+    private bool EnsureOnNavMesh()
+    {
+        if (Ready) return true;
+        if (ActionTime < _nextNavMeshRetry) return false;
+        _nextNavMeshRetry = ActionTime + 0.5f;
+        if (!NavMesh.SamplePosition(transform.position, out var ground, 3f, _agent.areaMask) ||
+            !_agent.Warp(ground.position)) return false;
+
+        ChangeState(RemembersAttacker ? State.Chase : State.Wander);
+        return true;
+    }
+
+    // 巡回と追跡の切り替えには、同じフレームで調べた視認結果を使う。
+    private void TickLocomotion()
+    {
+        FindPlayerIfMissing();
         bool visible = CanSeePlayer(CurrentState == State.Chase ? _loseRadius : _detectionRadius);
+        if (visible && RemembersAttacker) _lastAttackerPosition = _player.position;
         if (CurrentState == State.Wander && visible) ChangeState(State.Chase);
-        else if (CurrentState == State.Chase && !visible) ChangeState(State.Wander);
-        if (CurrentState == State.Chase)
-        {
-            if (_enableChargePunch && ActionTime >= _nextAttackTime && ActionTime >= _nextChargeTime &&
-                ActionTime >= _hitAnimationUntil && CanSeePlayer(_chargeMaxRange) &&
-                Vector3.Distance(transform.position, _player.position) >= Mathf.Max(_chargeMinRange, _attackRange + 0.1f))
-            {
-                ChangeState(State.ChargeWindup);
-                _chargeUntil = ActionTime + _chargeWindup;
-                _nextChargeTime = ActionTime + _chargeCooldown;
-                return;
-            }
-            if (IsPlayerInAttackRange() && ActionTime >= _nextAttackTime)
-            {
-                ChangeState(State.Attack);
-                return;
-            }
-            if (ActionTime >= _nextPathUpdate)
-            {
-                _nextPathUpdate = ActionTime + 0.2f;
-                _agent.SetDestination(_player.position);
-            }
-        }
+        else if (CurrentState == State.Chase && !visible && !RemembersAttacker) ChangeState(State.Wander);
+
+        if (CurrentState == State.Chase) TickChase(visible);
         else TickWander();
     }
+
+    private void FindPlayerIfMissing()
+    {
+        if (_player != null || ActionTime < _nextPlayerSearch) return;
+        _nextPlayerSearch = ActionTime + 1f;
+        var player = FindAnyObjectByType<PlayerCombat>();
+        if (player != null) _player = player.transform;
+    }
+
+    private void TickChase(bool visible)
+    {
+        if (CanStartCharge())
+        {
+            ChangeState(State.ChargeWindup);
+            _chargeUntil = ActionTime + _chargeWindup;
+            _nextChargeTime = ActionTime + _chargeCooldown;
+            return;
+        }
+        if (IsPlayerInAttackRange() && ActionTime >= _nextAttackTime)
+        {
+            ChangeState(State.Attack);
+            return;
+        }
+
+        if (ActionTime < _nextPathUpdate) return;
+        _nextPathUpdate = ActionTime + 0.2f;
+        _agent.SetDestination(visible ? _player.position : _lastAttackerPosition);
+    }
+
+    private bool CanStartCharge() =>
+        _enableChargePunch && ActionTime >= _nextAttackTime && ActionTime >= _nextChargeTime &&
+        ActionTime >= _hitAnimationUntil && CanSeePlayer(_chargeMaxRange) &&
+        Vector3.Distance(transform.position, _player.position) >= Mathf.Max(_chargeMinRange, _attackRange + 0.1f);
 
     private bool CanSeePlayer(float radius)
     {
@@ -184,19 +235,32 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
             _obstacleLayers, QueryTriggerInteraction.Ignore);
     }
 
+    private bool RemembersAttacker => ActionTime < _rememberAttackerUntil &&
+        _player != null && _player.gameObject.activeInHierarchy;
+
+    public void TrackAttacker(Transform attacker)
+    {
+        if (!isActiveAndEnabled || _health.IsDead || attacker == null) return;
+        _player = attacker;
+        _lastAttackerPosition = attacker.position;
+        _rememberAttackerUntil = ActionTime + _attackerMemory;
+        _nextPathUpdate = 0f;
+        if (CurrentState == State.Wander) ChangeState(State.Chase);
+    }
+
     private void ChangeState(State next)
     {
+        if (next != State.Knockback) SetEngaged(next != State.Wander);
         if (Ready) _agent.ResetPath();
         CurrentState = next;
         _closeTime = 0f;
-        _attackLanded = false;
-        _attackAnimationStarted = false;
-        _waitingSecondPunch = false;
+        _attackHitResolved = false;
+        _attackPhase = AttackPhase.Windup;
         _punchesRemaining = next == State.Attack && _enableDoublePunch ? 2 : 1;
         if (!Ready) return;
-        bool controlled = next == State.Knockback || next == State.Attack || next == State.ChargeWindup || next == State.Charge;
-        _agent.isStopped = controlled;
-        _agent.updateRotation = !controlled;
+        bool followsPath = next == State.Wander || next == State.Chase;
+        _agent.isStopped = !followsPath;
+        _agent.updateRotation = followsPath;
         _agent.speed = next == State.Chase ? _chaseSpeed : _wanderSpeed;
         _agent.stoppingDistance = next == State.Chase ? Mathf.Min(_stopDistance, _attackRange * 0.8f) : 0.1f;
         _waitUntil = ActionTime + _wanderWait;
@@ -210,53 +274,67 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     private void TickAttack()
     {
-        if (_waitingSecondPunch)
+        switch (_attackPhase)
         {
-            if (_player == null) { ChangeState(State.Wander); return; }
-            FacePlayer();
-            Vector3 offset = _player.position - transform.position;
-            offset.y = 0f;
-            float step = Mathf.Min(_doublePunchAdvanceSpeed * Time.deltaTime, _comboAdvanceRemaining,
-                Mathf.Max(0f, offset.magnitude - _attackRange * 0.8f));
-            if (step > 0f) { MoveOnNavMesh(offset.normalized * step); _comboAdvanceRemaining -= step; }
-            if (ActionTime >= _secondPunchAt)
-            {
-                _waitingSecondPunch = false;
-                BeginPunch();
-            }
+            case AttackPhase.Windup:
+                TickAttackWindup();
+                break;
+            case AttackPhase.Punch:
+                TickPunch();
+                break;
+            case AttackPhase.SecondPunchGap:
+                TickSecondPunchGap();
+                break;
+        }
+    }
+
+    private void TickSecondPunchGap()
+    {
+        if (_player == null)
+        {
+            ChangeState(State.Wander);
             return;
         }
-        if (_attackAnimationStarted)
+        FacePlayer();
+        Vector3 offset = _player.position - transform.position;
+        offset.y = 0f;
+        float step = Mathf.Min(_doublePunchAdvanceSpeed * Time.deltaTime, _comboAdvanceRemaining,
+            Mathf.Max(0f, offset.magnitude - _attackRange * 0.8f));
+        if (step > 0f)
         {
-            float progress = GetAttackProgress();
-            if (!_attackLanded && progress >= _attackHitNormalizedTime) ResolveAttack();
-            if (_attackLanded && progress >= 1f)
-            {
-                if (_punchesRemaining > 1)
-                {
-                    _punchesRemaining--;
-                    _attackAnimationStarted = false;
-                    _waitingSecondPunch = true;
-                    _secondPunchAt = ActionTime + _doublePunchGap;
-                    _comboAdvanceRemaining = _doublePunchAdvanceDistance;
-                }
-                else if (ActionTime >= _recoveryUntil)
-                    ChangeState(CanSeePlayer(_loseRadius) ? State.Chase : State.Wander);
-            }
-            return;
+            MoveOnNavMesh(offset.normalized * step);
+            _comboAdvanceRemaining -= step;
         }
+        if (ActionTime >= _secondPunchAt) BeginPunch();
+    }
+
+    private void TickPunch()
+    {
+        float progress = GetAttackProgress();
+        if (!_attackHitResolved && progress >= _attackHitNormalizedTime) ResolveAttack();
+        if (!(_attackHitResolved && progress >= 1f)) return;
+
+        if (_punchesRemaining > 1)
+        {
+            _punchesRemaining--;
+            _attackPhase = AttackPhase.SecondPunchGap;
+            _secondPunchAt = ActionTime + _doublePunchGap;
+            _comboAdvanceRemaining = _doublePunchAdvanceDistance;
+        }
+        else if (ActionTime >= _recoveryUntil)
+            ResumeLocomotion(_loseRadius);
+    }
+
+    private void TickAttackWindup()
+    {
         if (ActionTime < _hitAnimationUntil) return;
         // Leaving range or breaking sight cancels the windup completely.
         if (!IsPlayerInAttackRange())
         {
-            ChangeState(CanSeePlayer(_loseRadius) ? State.Chase : State.Wander);
+            ResumeLocomotion(_loseRadius);
             return;
         }
-        Vector3 direction = _player.position - transform.position;
-        direction.y = 0f;
-        if (direction.sqrMagnitude > 0.0001f)
-            transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                Quaternion.LookRotation(direction), _agent.angularSpeed * Time.deltaTime);
+        FacePlayer();
         _closeTime += Time.deltaTime;
         if (_closeTime < _attackDelay) return;
         BeginPunch();
@@ -264,8 +342,9 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     private void BeginPunch()
     {
-        _attackLanded = false;
-        _attackAnimationStarted = true;
+        _sound?.PlayEnemyAttack();
+        _attackHitResolved = false;
+        _attackPhase = AttackPhase.Punch;
         _attackAnimationStartTime = ActionTime;
         int hash = Animator.StringToHash("Base Layer.Attack");
         if (_animator != null && _animator.runtimeAnimatorController != null && _animator.HasState(0, hash))
@@ -286,24 +365,35 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
                 Quaternion.LookRotation(direction), _agent.angularSpeed * Time.deltaTime);
     }
 
-    private void TickCharge()
+    private void TickChargeWindup()
     {
         if (_player == null || !_enableChargePunch)
         {
             ChangeState(State.Wander);
             return;
         }
-        if (CurrentState == State.ChargeWindup)
+        if (!CanSeePlayer(_chargeMaxRange))
         {
-            if (!CanSeePlayer(_chargeMaxRange)) { ChangeState(State.Chase); return; }
-            FacePlayer();
-            if (ActionTime < _chargeUntil) return;
-            _chargeDirection = _player.position - transform.position;
-            _chargeDirection.y = 0f;
-            _chargeDirection = _chargeDirection.sqrMagnitude > 0.001f ? _chargeDirection.normalized : transform.forward;
-            transform.rotation = Quaternion.LookRotation(_chargeDirection);
-            ChangeState(State.Charge);
-            _chargeRemaining = _chargeDistance;
+            ChangeState(State.Chase);
+            return;
+        }
+        FacePlayer();
+        if (ActionTime < _chargeUntil) return;
+        _chargeDirection = _player.position - transform.position;
+        _chargeDirection.y = 0f;
+        _chargeDirection = _chargeDirection.sqrMagnitude > 0.001f ? _chargeDirection.normalized : transform.forward;
+        transform.rotation = Quaternion.LookRotation(_chargeDirection);
+        ChangeState(State.Charge);
+        _chargeRemaining = _chargeDistance;
+        TickCharge();
+    }
+
+    private void TickCharge()
+    {
+        if (_player == null || !_enableChargePunch)
+        {
+            ChangeState(State.Wander);
+            return;
         }
         // Direction is locked at takeoff, so the player can dodge sideways.
         if (!IsPlayerInAttackRange() && _chargeRemaining > 0f)
@@ -344,7 +434,7 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     private void ResolveAttack()
     {
-        _attackLanded = true;
+        _attackHitResolved = true;
         _nextAttackTime = ActionTime + _attackCooldown;
         _recoveryUntil = ActionTime + _attackRecovery;
         // Check again at impact. A player who dodged the punch takes no damage.
@@ -383,7 +473,8 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     public void ApplyKnockback(Vector3 direction, float distance, float duration)
     {
-        if (!isActiveAndEnabled || _health.IsDead || !Ready || distance <= 0f || _knockbackMultiplier <= 0f) return;
+        if (_immuneToHitReactions || !isActiveAndEnabled || _health.IsDead || !Ready ||
+            distance <= 0f || _knockbackMultiplier <= 0f) return;
         direction.y = 0f;
         if (direction.sqrMagnitude < 0.0001f) return;
         _knockbackDirection = direction.normalized;
@@ -400,14 +491,18 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
         float after = _knockbackElapsed / _knockbackDuration;
         // Ease-out displacement; NavMesh raycast keeps the enemy inside walkable ground.
         float distance = _knockbackDistance * ((2f * after - after * after) - (2f * before - before * before));
-        Vector3 target = _agent.nextPosition + _knockbackDirection * distance;
-        if (_agent.Raycast(target, out var hit)) target = hit.position;
-        _agent.Move(target - _agent.nextPosition);
-        if (_knockbackElapsed >= _knockbackDuration) ChangeState(CanSeePlayer(_detectionRadius) ? State.Chase : State.Wander);
+        MoveOnNavMesh(_knockbackDirection * distance);
+        if (_knockbackElapsed >= _knockbackDuration)
+            ResumeLocomotion(_detectionRadius);
     }
+
+    private void ResumeLocomotion(float sightRadius) =>
+        ChangeState(CanSeePlayer(sightRadius) || RemembersAttacker ? State.Chase : State.Wander);
 
     private void OnDisable()
     {
+        _rememberAttackerUntil = 0f;
+        SetEngaged(false);
         if (_hitStop != null) _hitStop.Cancel();
         if (_health != null) _health.Damaged -= HandleDamage;
         if (Ready) { _agent.ResetPath(); _agent.isStopped = true; }
@@ -421,14 +516,19 @@ public class EnemyMovement : MonoBehaviour, IKnockbackReceiver
 
     private void HandleDamage(int damage)
     {
-        // Initialization/health refresh is not damage and must not interrupt the AI.
-        // Restart the attack windup without adding knockback to the first two hits.
-        if (_health.IsDead) return;
+        _sound?.PlayEnemyHit();
+        // 攻撃を中断して追跡に戻す。ノックバックは ApplyKnockback が担当する。
+        if (_health.IsDead || _immuneToHitReactions) return;
         _closeTime = 0f;
         if (CurrentState == State.Attack || CurrentState == State.ChargeWindup || CurrentState == State.Charge)
             ChangeState(State.Chase);
         _hitAnimationUntil = ActionTime + 0.25f;
         _animationState = 0;
+    }
+
+    private void SetEngaged(bool engaged)
+    {
+        _sound?.SetEnemyEngaged(this, engaged);
     }
 
     private void OnDrawGizmosSelected()

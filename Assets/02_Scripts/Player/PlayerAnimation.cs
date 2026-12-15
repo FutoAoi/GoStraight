@@ -8,6 +8,14 @@ public class PlayerAnimation : MonoBehaviour
     private PlayerLockOn _lockOn;
     private float _maxMovementSpeed = 5f;
     private float _damageUntil;
+    private float _pushUntil = float.NegativeInfinity;
+    private PlayerMovement _movement;
+    private PlayerCombat _combat;
+    private static readonly int PushStateId = Animator.StringToHash("Base Layer.Push");
+    private static readonly int GroundStateId = Animator.StringToHash("Base Layer.HumanGround");
+    private static readonly int FocusStateId = Animator.StringToHash("Base Layer.FocusMovement");
+
+    public void ReportBoxPush() => _pushUntil = Time.time + Mathf.Max(.08f, Time.fixedDeltaTime * 3f);
     private static readonly int DamageStateId = Animator.StringToHash("Base Layer.Damage");
     public bool IsTakingDamage => Time.time < _damageUntil ||
         _animator.GetCurrentAnimatorStateInfo(0).IsTag("Damage") ||
@@ -114,6 +122,8 @@ public class PlayerAnimation : MonoBehaviour
         _animator = GetComponent<Animator>();
         _body = GetComponent<Rigidbody>();
         _lockOn = GetComponent<PlayerLockOn>();
+        _movement = GetComponent<PlayerMovement>();
+        _combat = GetComponent<PlayerCombat>();
     }
 
     public void SetMaxMovementSpeed(float speed)
@@ -123,6 +133,7 @@ public class PlayerAnimation : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdatePushAnimation();
         // ワールドの移動速度を、プレイヤーから見た前後・左右へ変換する。
         Vector3 velocity = _body.linearVelocity;
         velocity.y = 0f;
@@ -136,6 +147,23 @@ public class PlayerAnimation : MonoBehaviour
         _animator.SetBool(IsFocusingId, _lockOn != null && _lockOn.IsFocusing);
     }
 
+    private void UpdatePushAnimation()
+    {
+        if (!_animator.HasState(0, PushStateId)) return;
+        var state = _animator.IsInTransition(0)
+            ? _animator.GetNextAnimatorStateInfo(0) : _animator.GetCurrentAnimatorStateInfo(0);
+        bool pushing = Time.time < _pushUntil && _movement != null && _movement.enabled &&
+            _movement.MoveInput.sqrMagnitude > .01f && !_movement.IsKnockedBack &&
+            (_combat == null || (!_combat.BlocksMovement && !_combat.IsHitStopped)) &&
+            _animator.GetBool(GroundedId) && !_animator.GetBool(JumpPreparingId) &&
+            !IsAttackPlaying && !IsTakingDamage && !state.IsTag("Air") && !state.IsTag("Death");
+        if (pushing && state.fullPathHash != PushStateId)
+            _animator.CrossFadeInFixedTime(PushStateId, .12f, 0, 0f);
+        else if (!pushing && state.fullPathHash == PushStateId)
+            _animator.CrossFadeInFixedTime(_lockOn != null && _lockOn.IsFocusing ? FocusStateId : GroundStateId,
+                .12f, 0, 0f);
+    }
+
     public void PlayerAttack()
     {
         _animator.SetTrigger(AttackId);
@@ -147,6 +175,7 @@ public class PlayerAnimation : MonoBehaviour
     public void ResetAnimation()
     {
         _damageUntil = 0f;
+        _pushUntil = float.NegativeInfinity;
         _animator.Rebind();
         _animator.SetFloat(SpeedId, 0f);
         _animator.SetFloat(MoveXId, 0f);

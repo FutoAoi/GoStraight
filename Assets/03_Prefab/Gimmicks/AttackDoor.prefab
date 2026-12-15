@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 1007}
   - component: {fileID: 1008}
   - component: {fileID: 3439699228578572950}
+  - component: {fileID: 1743860446932448097}
   m_Layer: 0
   m_Name: AttackDoor
   m_TagString: Untagged
@@ -34,9 +35,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 3, z: 0.3}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 7936964653483464543}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1002
@@ -169,12 +171,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1000}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d918ac6509ad4e22b0e4763e9047d202, type: 3}
+  m_Script: {fileID: 11500000, guid: 4b6ed41626d2068d6c069bfbeaf2775a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlidingDoor
-  _openOffset: {x: 0, y: 3.2, z: 0}
-  _speed: 3
-  _startOpen: 0
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableDoor
+  _dustMaterial: {fileID: 2100000, guid: e05e1a93bcaa87ac792e5ce254c4bc18, type: 2}
+  _particleCount: 16
 --- !u!114 &1008
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192,7 +193,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1007}
-        m_TargetAssemblyTypeName: SlidingDoor, Assembly-CSharp
+        m_TargetAssemblyTypeName: BreakableDoor, Assembly-CSharp
         m_MethodName: SetActivated
         m_Mode: 0
         m_Arguments:
@@ -217,7 +218,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5032aa2050d140bbb1c3b21b09ba9710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GimmickModelVisual
-  _sourcePrefab: {fileID: 166374, guid: 34300443486f64d6da09f6f748778306, type: 3}
-  _part: 3
+  _sourcePrefab: {fileID: 8032926682005648466, guid: 79cd82e91b47bf945923fc34f3635b91, type: 3}
+  _part: 0
   _size: {x: 1, y: 1, z: 1}
   _center: {x: 0, y: 0, z: 0}
+--- !u!114 &1743860446932448097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3ce3e35d94b3644be9ab5b6da080ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Targetable
+  _aimPoint: {fileID: 7936964653483464543}
+  _canTarget: 1
+--- !u!1 &3644228380868192950
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7936964653483464543}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7936964653483464543
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3644228380868192950}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.024, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

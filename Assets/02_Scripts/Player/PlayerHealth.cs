@@ -1,9 +1,20 @@
 using UnityEngine;
+using VContainer;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Health))]
 public sealed class PlayerHealth : MonoBehaviour
 {
+    private SoundManager _sound;
+    private IObjectResolver _resolver;
+
+    [Inject]
+    private void Construct(SoundManager sound, IObjectResolver resolver)
+    {
+        _sound = sound;
+        _resolver = resolver;
+    }
+
     [SerializeField, Min(1)] private int _maxHealth = 5;
     [SerializeField] private PlayerHealthView _view;
     [Header("Damage camera shake")]
@@ -26,7 +37,7 @@ public sealed class PlayerHealth : MonoBehaviour
 
     private void OnDamaged(int damage)
     {
-        SoundManager.Instance.PlayPlayerHit();
+        _sound?.PlayPlayerHit();
         var combat = GetComponent<PlayerCombat>();
         if (combat != null) combat.ResetCombat();
         var jump = GetComponent<PlayerJamp>();
@@ -61,7 +72,11 @@ public sealed class PlayerHealth : MonoBehaviour
 
     private void OnDied()
     {
-        if (!TryGetComponent<PlayerDeathSequence>(out var sequence)) sequence = gameObject.AddComponent<PlayerDeathSequence>();
+        if (!TryGetComponent<PlayerDeathSequence>(out var sequence))
+        {
+            sequence = gameObject.AddComponent<PlayerDeathSequence>();
+            _resolver?.Inject(sequence);
+        }
         sequence.Begin();
     }
 

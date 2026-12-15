@@ -1,8 +1,21 @@
 using UnityEngine;
+using VContainer;
 using UnityEngine.InputSystem;
 
 public class PlayerCombat : MonoBehaviour
 {
+    private SoundManager _sound;
+    private UnityUiSession _session;
+    private IObjectResolver _resolver;
+
+    [Inject]
+    private void Construct(SoundManager sound, UnityUiSession session, IObjectResolver resolver)
+    {
+        _sound = sound;
+        _session = session;
+        _resolver = resolver;
+    }
+
     [Header("攻撃の当たり判定")]
     [SerializeField] private AttackHitbox _attackHitbox;
     [SerializeField, Min(1)] private int _attackDamage = 10;
@@ -30,6 +43,7 @@ public class PlayerCombat : MonoBehaviour
     private PlayerAnimation _animation;
     private PlayerMovement _movement;
     private PlayerJamp _jump;
+    private SwordSwingVisual _swordVisual;
     private bool _attackRequested;
     private bool _enteredAttack;
     private float _requestTime;
@@ -44,7 +58,11 @@ public class PlayerCombat : MonoBehaviour
     private void Awake()
     {
         _hitStop = ActorHitStop.GetOrAdd(gameObject);
-        if (!TryGetComponent<PlayerHealth>(out _)) gameObject.AddComponent<PlayerHealth>();
+        if (!TryGetComponent<PlayerHealth>(out _))
+        {
+            var health = gameObject.AddComponent<PlayerHealth>();
+            _resolver?.Inject(health);
+        }
         if (!TryGetComponent<PlayerInteractor>(out _)) gameObject.AddComponent<PlayerInteractor>();
         _body = GetComponent<Rigidbody>();
         _animation = GetComponent<PlayerAnimation>();
@@ -52,6 +70,9 @@ public class PlayerCombat : MonoBehaviour
         _jump = GetComponent<PlayerJamp>();
         if (_attackHitbox == null)
             _attackHitbox = GetComponentInChildren<AttackHitbox>(true);
+        if (_attackHitbox != null && _attackHitbox.TryGetComponent<MeshRenderer>(out var blade) &&
+            blade.TryGetComponent<MeshFilter>(out var mesh) && mesh.sharedMesh != null)
+            _swordVisual = new SwordSwingVisual(blade, mesh.sharedMesh.bounds);
     }
 
     // Animation EventのInt引数に、対応する攻撃の段数（1〜3）を指定する。
@@ -63,6 +84,7 @@ public class PlayerCombat : MonoBehaviour
 
         EndHitbox();
         _hitboxStep = step;
+        _sound?.PlaySwordSwing();
         _attackHitbox.BeginAttack(transform, _attackDamage,
             step == 3 ? _thirdHitKnockbackDistance : 0f, _thirdHitKnockbackDuration, step);
     }
@@ -83,6 +105,7 @@ public class PlayerCombat : MonoBehaviour
     {
         if (_hitStop != null) _hitStop.Cancel();
         EndHitbox();
+        _swordVisual?.HideImmediately();
     }
 
     public void PlayHitStop(Component target, int step)
@@ -92,7 +115,7 @@ public class PlayerCombat : MonoBehaviour
         if (enemy == null) return;
         float duration = step == 3 ? _thirdHitStop : step == 2 ? _secondHitStop : _firstHitStop;
         _hitStop.Stop(duration);
-        ActorHitStop.GetOrAdd(enemy.gameObject).Stop(duration);
+        if (!enemy.ImmuneToHitReactions) ActorHitStop.GetOrAdd(enemy.gameObject).Stop(duration);
     }
 
     // PlayerInputのSend Messagesから呼ばれる。
@@ -104,7 +127,7 @@ public class PlayerCombat : MonoBehaviour
     public void TryAttack()
     {
         if (!isActiveAndEnabled) return;
-        if (GameMenuController.IsGamePaused || Time.timeScale <= 0f) return;
+        if (_session?.IsPaused == true || Time.timeScale <= 0f) return;
         if (_animation.IsTakingDamage) return;
         if (_movement.IsKnockedBack) return;
         if (_jump != null && (!_jump.IsGrounded || _jump.IsPreparingJump)) return;
@@ -123,7 +146,6 @@ public class PlayerCombat : MonoBehaviour
         _movement.ResetMovement();
         StopHorizontalMovement();
         _animation.PlayerAttack();
-        SoundManager.Instance.PlaySwordSwing();
     }
 
     private void TryQueueCombo()
@@ -179,8 +201,15 @@ public class PlayerCombat : MonoBehaviour
         if (_animation.IsAttackPlaying)
         {
             _enteredAttack = true;
-            if (_animation.TryGetComboProgress(out int step, out _))
+            if (_animation.TryGetComboProgress(out int step, out float progress))
+            {
                 RefreshComboStep(step);
+                _swordVisual?.UpdateSwing(step, progress);
+            }
+            else
+            {
+                _swordVisual?.EndSwing();
+            }
             ConsumeBufferedCombo();
             return;
         }
@@ -212,6 +241,7 @@ public class PlayerCombat : MonoBehaviour
     private void ClearAttackState()
     {
         EndHitbox();
+        _swordVisual?.EndSwing();
         _attackRequested = false;
         _enteredAttack = false;
         _comboQueued = false;

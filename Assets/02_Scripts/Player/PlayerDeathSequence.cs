@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using VContainer;
 
 [DisallowMultipleComponent]
 public sealed class PlayerDeathSequence : MonoBehaviour
@@ -12,20 +13,20 @@ public sealed class PlayerDeathSequence : MonoBehaviour
     [SerializeField, Min(0.5f)] private float _cameraDistance = 3.5f;
     [SerializeField, Min(0.1f)] private float _cameraTargetHeight = 0.5f;
     [SerializeField, Range(0f, 70f)] private float _cameraPitch = 30f;
-    private static PlayerDeathSequence _active;
-    public static bool IsGameOver => _active != null;
+    private UnityUiSession _session;
     private bool _started;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => _active = null;
+    [Inject]
+    private void Construct(UnityUiSession session) => _session = session;
 
     public void Begin()
     {
         if (_started) return;
         _started = true;
-        if (GameMenuController.IsGamePaused)
-            foreach (var menu in FindObjectsByType<GameMenuController>()) menu.Resume();
-        _active = this;
+        if (_session.IsPaused)
+            foreach (var menu in FindObjectsByType<GameMenuController>())
+                if (menu.gameObject.scene == gameObject.scene) menu.Resume();
+        _session.BeginGameOver();
         GetComponent<Health>().IsInvulnerable = true;
         var combat = GetComponent<PlayerCombat>();
         if (combat != null) combat.ResetCombat();
@@ -96,9 +97,6 @@ public sealed class PlayerDeathSequence : MonoBehaviour
     }
     private void OnDestroy()
     {
-        if (_active != this) return;
-        _active = null;
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
+        if (_started) _session.EndGameOver();
     }
 }

@@ -100,10 +100,7 @@ public static class TutorialSetup
         var keyBg = key.gameObject.AddComponent<Image>();
         keyBg.color = new Color(.18f, .4f, .52f, 1f);
         keyBg.raycastTarget = false;
-        var button = Label("Button Text", key, Vector2.zero, new Vector2(116, 52), "SPACE");
-        var font = UiFontAssets.Latin;
-        if (font != null) button.font = font;
-        button.fontSize = 23;
+        var button = Rect("Button Images", key, Vector2.zero, new Vector2(116, 52));
         ui.AddComponent<TutorialPromptView>().Configure(group, label, button);
         ApplyAppearance(ui, true);
         return true;
@@ -120,7 +117,7 @@ public static class TutorialSetup
 
     private static bool ApplyAppearance(GameObject ui, bool force)
     {
-        const string assets = "Assets/00_InportAssets/";
+        const string assets = "Assets/00_InportAssets/UI/";
         var japanese = UiFontAssets.Japanese;
         var latin = UiFontAssets.Latin;
         bool changed = false;

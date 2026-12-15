@@ -1,9 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
+using VContainer;
 using UnityEngine.InputSystem;
 
 public class PlayerLockOn : MonoBehaviour
 {
+    private UnityUiSession _session;
+
+    [Inject]
+    private void Construct(UnityUiSession session) => _session = session;
+
     [SerializeField] private PlayerRotation _playerRotation;
     [SerializeField] private InputActionReference _lockOnAction;
     [SerializeField] float _maxDistance = 15f;
@@ -50,7 +56,7 @@ public class PlayerLockOn : MonoBehaviour
 
     private void Update()
     {
-        if (GameMenuController.IsGamePaused) return;
+        if (_session?.IsPaused == true) return;
         if (Time.time >= _nextCandidateSearch)
         {
             var candidate = FindNearestTarget();

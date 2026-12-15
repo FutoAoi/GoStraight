@@ -5,21 +5,26 @@ using UnityEngine;
 public sealed class TutorialArea : MonoBehaviour
 {
     [SerializeField] private string _instruction = "ジャンプ";
-    [SerializeField] private string _keyboardButton = "SPACE";
-    [SerializeField] private string _gamepadButton = "A";
-    [Tooltip("エリアが重なったとき、大きい値を優先。同じ値なら後から入ったエリアを表示。")]
+    [Tooltip("キーボード・マウス操作の画像。配列の順番で左から表示します。")]
+    [SerializeField] private Sprite[] _keyboardImages = System.Array.Empty<Sprite>();
+    [Tooltip("ゲームパッド操作の画像。2個以上も設定できます。")]
+    [SerializeField] private Sprite[] _gamepadImages = System.Array.Empty<Sprite>();
+    [Tooltip("エリアが重なったとき、大きい値を上に表示。同じ値なら後から入ったエリアが上。")]
     [SerializeField] private int _priority;
     private readonly HashSet<Collider> _contacts = new();
     private static readonly List<TutorialArea> Active = new();
     private static long _sequence;
     private long _entered;
     public string Instruction => _instruction;
-    public string ButtonLabel(bool gamepad) => gamepad ? _gamepadButton : _keyboardButton;
+    public IReadOnlyList<Sprite> ButtonImages(bool gamepad) =>
+        (gamepad ? _gamepadImages : _keyboardImages) ?? System.Array.Empty<Sprite>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetRegistry() { Active.Clear(); _sequence = 0; }
     private void Reset()
     {
+        _keyboardImages = new[] { Resources.Load<Sprite>("TutorialIcons/Space") };
+        _gamepadImages = new[] { Resources.Load<Sprite>("TutorialIcons/B") };
         var box = GetComponent<BoxCollider>();
         box.isTrigger = true;
         box.size = new Vector3(4, 3, 4);
@@ -47,19 +52,16 @@ public sealed class TutorialArea : MonoBehaviour
     }
     private void OnDisable() { _contacts.Clear(); Active.Remove(this); }
 
-    public static TutorialArea Current
+    public static void GetActiveAreas(List<TutorialArea> results)
     {
-        get
+        results.Clear();
+        foreach (var area in Active)
+            if (area != null && area.isActiveAndEnabled) results.Add(area);
+        results.Sort((left, right) =>
         {
-            TutorialArea best = null;
-            foreach (var area in Active)
-            {
-                if (area == null || !area.isActiveAndEnabled) continue;
-                if (best == null || area._priority > best._priority ||
-                    (area._priority == best._priority && area._entered > best._entered)) best = area;
-            }
-            return best;
-        }
+            int priority = right._priority.CompareTo(left._priority);
+            return priority != 0 ? priority : right._entered.CompareTo(left._entered);
+        });
     }
     private void OnDrawGizmos()
     {

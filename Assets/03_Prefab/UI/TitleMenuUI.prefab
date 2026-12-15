@@ -103,11 +103,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 1006}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 210}
-  m_SizeDelta: {x: 1000, y: 120}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.08, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 137}
+  m_SizeDelta: {x: 750, y: 290}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1013
 GameObject:
   m_ObjectHideFlags: 0
@@ -135,11 +135,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 1006}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
-  m_SizeDelta: {x: 800, y: 50}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.08, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 305}
+  m_SizeDelta: {x: 450, y: 38}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1017
 GameObject:
   m_ObjectHideFlags: 0
@@ -170,11 +170,11 @@ RectTransform:
   m_Children:
   - {fileID: 1023}
   m_Father: {fileID: 1006}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 420, y: 52}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.08, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -100}
+  m_SizeDelta: {x: 350, y: 70}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1022
 GameObject:
   m_ObjectHideFlags: 0
@@ -205,7 +205,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 400, y: 48}
+  m_SizeDelta: {x: 300, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1026
 GameObject:
@@ -237,11 +237,11 @@ RectTransform:
   m_Children:
   - {fileID: 1032}
   m_Father: {fileID: 1006}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -90}
-  m_SizeDelta: {x: 420, y: 52}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.08, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -188}
+  m_SizeDelta: {x: 350, y: 58}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1031
 GameObject:
   m_ObjectHideFlags: 0
@@ -272,7 +272,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 400, y: 48}
+  m_SizeDelta: {x: 300, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1035
 GameObject:
@@ -304,11 +304,11 @@ RectTransform:
   m_Children:
   - {fileID: 1041}
   m_Father: {fileID: 1006}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -170}
-  m_SizeDelta: {x: 420, y: 52}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.08, y: 0.5}
+  m_AnchorMax: {x: 0.08, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -262}
+  m_SizeDelta: {x: 350, y: 58}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1040
 GameObject:
   m_ObjectHideFlags: 0
@@ -339,7 +339,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 400, y: 48}
+  m_SizeDelta: {x: 300, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1044
 GameObject:
@@ -1286,8 +1286,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.035, g: 0.065, b: 0.105, a: 0.97}
-  m_RaycastTarget: 1
+  m_Color: {r: 0.035, g: 0.065, b: 0.105, a: 0}
+  m_RaycastTarget: 0
   m_Maskable: 1
   m_Sprite: {fileID: 21300000, guid: 56163b5a0119faa498decce4ee089af9, type: 3}
   m_Type: 1
@@ -1315,25 +1315,25 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35, g: 0.9, b: 1, a: 1}
+  m_Color: {r: 0.87, g: 0.98, b: 1, a: 1}
   m_RaycastTarget: 0
   m_Maskable: 1
   m_fontAsset: {fileID: 11400000, guid: e6abc3f79283d7e4ca6885971784d3ff, type: 2}
   m_sharedMaterial: {fileID: -3695280712696850665, guid: e6abc3f79283d7e4ca6885971784d3ff, type: 2}
-  m_fontColor: {r: 0.35, g: 0.9, b: 1, a: 1}
-  m_fontSize: 72
-  m_fontSizeBase: 72
+  m_fontColor: {r: 0.87, g: 0.98, b: 1, a: 1}
+  m_fontSize: 114
+  m_fontSizeBase: 114
   m_fontStyle: 0
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
-  m_fontSizeMax: 72
-  m_HorizontalAlignment: 2
+  m_fontSizeMax: 114
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
-  m_textWrappingMode: 1
-  m_overflowMode: 1
+  m_textWrappingMode: 0
+  m_overflowMode: 0
   m_isRichText: 1
   m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_text: "GO STRAIGHT"
+  m_text: "GO\nSTRAIGHT"
 --- !u!222 &1015
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1355,25 +1355,25 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.88, g: 0.96, b: 1, a: 1}
+  m_Color: {r: 0.32, g: 0.84, b: 0.95, a: 1}
   m_RaycastTarget: 0
   m_Maskable: 1
   m_fontAsset: {fileID: 11400000, guid: e6abc3f79283d7e4ca6885971784d3ff, type: 2}
   m_sharedMaterial: {fileID: -3695280712696850665, guid: e6abc3f79283d7e4ca6885971784d3ff, type: 2}
-  m_fontColor: {r: 0.88, g: 0.96, b: 1, a: 1}
+  m_fontColor: {r: 0.32, g: 0.84, b: 0.95, a: 1}
   m_fontSize: 20
   m_fontSizeBase: 20
   m_fontStyle: 0
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
   m_fontSizeMax: 20
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textWrappingMode: 1
   m_overflowMode: 1
   m_isRichText: 1
   m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_text: "NEAR-FUTURE ADVENTURE"
+  m_text: "ACTION PUZZLE"
 --- !u!222 &1019
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1395,7 +1395,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.4, b: 0.52, a: 1}
+  m_Color: {r: 0.05, g: 0.58, b: 0.67, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 21300000, guid: 2f5cdc753c9e1fc44b8fb404430009b5, type: 3}
@@ -1469,7 +1469,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
   m_fontSizeMax: 24
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textWrappingMode: 1
   m_overflowMode: 1
@@ -1497,7 +1497,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.4, b: 0.52, a: 1}
+  m_Color: {r: 0.10, g: 0.20, b: 0.31, a: 0.92}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 21300000, guid: 2f5cdc753c9e1fc44b8fb404430009b5, type: 3}
@@ -1571,7 +1571,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
   m_fontSizeMax: 24
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textWrappingMode: 1
   m_overflowMode: 1
@@ -1599,7 +1599,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.22, g: 0.4, b: 0.52, a: 1}
+  m_Color: {r: 0.10, g: 0.20, b: 0.31, a: 0.92}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 21300000, guid: 2f5cdc753c9e1fc44b8fb404430009b5, type: 3}
@@ -1673,7 +1673,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 10
   m_fontSizeMax: 24
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textWrappingMode: 1
   m_overflowMode: 1
