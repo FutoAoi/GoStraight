@@ -32,6 +32,7 @@ Transform:
   - {fileID: 1003}
   - {fileID: 1012}
   - {fileID: 1020}
+  - {fileID: 791925000190390163}
   - {fileID: 1028}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -69,7 +70,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -2, y: 1.5, z: 3.5}
-  m_LocalScale: {x: 2, y: 3, z: 0.3}
+  m_LocalScale: {x: 2, y: 3, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1001}
@@ -204,12 +205,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1002}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d918ac6509ad4e22b0e4763e9047d202, type: 3}
+  m_Script: {fileID: 11500000, guid: 4b6ed41626d2068d6c069bfbeaf2775a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlidingDoor
-  _openOffset: {x: 0, y: 3.2, z: 0}
-  _speed: 3
-  _startOpen: 0
+  m_EditorClassIdentifier: Assembly-CSharp::BreakableDoor
+  _dustMaterial: {fileID: 2100000, guid: e05e1a93bcaa87ac792e5ce254c4bc18, type: 2}
+  _particleCount: 16
 --- !u!114 &1010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1009}
-        m_TargetAssemblyTypeName: SlidingDoor, Assembly-CSharp
+        m_TargetAssemblyTypeName: BreakableDoor, Assembly-CSharp
         m_MethodName: SetActivated
         m_Mode: 0
         m_Arguments:
@@ -252,8 +252,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5032aa2050d140bbb1c3b21b09ba9710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GimmickModelVisual
-  _sourcePrefab: {fileID: 166374, guid: 34300443486f64d6da09f6f748778306, type: 3}
-  _part: 3
+  _sourcePrefab: {fileID: 8032926682005648466, guid: 79cd82e91b47bf945923fc34f3635b91, type: 3}
+  _part: 0
   _size: {x: 1, y: 1, z: 1}
   _center: {x: 0, y: 0, z: 0}
 --- !u!1 &1011
@@ -647,6 +647,7 @@ GameObject:
   - component: {fileID: 1028}
   - component: {fileID: 1029}
   - component: {fileID: 1030}
+  - component: {fileID: 791925000190390161}
   m_Layer: 0
   m_Name: BoxPlate
   m_TagString: Untagged
@@ -824,7 +825,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5032aa2050d140bbb1c3b21b09ba9710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GimmickModelVisual
-  _sourcePrefab: {fileID: 105372, guid: 96813c9f002664a49a7eecde95994b75, type: 3}
+  _sourcePrefab: {fileID: 0}
+  _resourceModelPath: PressurePlateFloorTile
   _part: 0
   _size: {x: 1, y: 1, z: 1}
   _center: {x: 0, y: 0, z: 0}
+--- !u!114 &791925000190390161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 764a73eb084c43cc9290a7d43873b299, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PressurePlateIndicator
+  _material: {fileID: 2100000, guid: 83323d10895144aeaf4b0520e255c0b7, type: 2}
+  _height: 0.09
+--- !u!1001 &791925000190390162
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1001}
+    m_Modifications:
+    - target: {fileID: 1001, guid: 8e411f26995e4b789d3c09b072754650, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 1001, guid: 8e411f26995e4b789d3c09b072754650, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1003, guid: 8e411f26995e4b789d3c09b072754650, type: 3}
+      propertyPath: _initialBox
+      value:
+      objectReference: {fileID: 1018}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8e411f26995e4b789d3c09b072754650, type: 3}
+--- !u!4 &791925000190390163 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1001, guid: 8e411f26995e4b789d3c09b072754650, type: 3}
+  m_PrefabInstance: {fileID: 791925000190390162}
+  m_PrefabAsset: {fileID: 0}

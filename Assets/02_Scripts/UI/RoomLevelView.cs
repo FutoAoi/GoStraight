@@ -8,6 +8,8 @@ public sealed class RoomLevelView : MonoBehaviour
     [SerializeField] private TMP_Text _label;
     [SerializeField] private CanvasGroup _group;
     [SerializeField] private string _labelFormat = "Level {0}";
+    [SerializeField] private string _startMessage = "Keep Going";
+    [SerializeField] private string _clearMessage = "Level Clear";
     [SerializeField, Min(0f)] private float _holdDuration = 1.5f;
     [SerializeField, Min(0f)] private float _fadeDuration = 0.4f;
     [Header("DOTween motion")]
@@ -30,13 +32,27 @@ public sealed class RoomLevelView : MonoBehaviour
         _hasPosition = true;
     }
 
+    public float ClearDisplayDuration => _label != null && _group != null
+        ? Mathf.Max(0f, _holdDuration) + 2f * Mathf.Max(0f, _fadeDuration) : 0f;
+
     public void Show(int level, float entranceFadeDuration)
+    {
+        // Both lines share the same fade and motion.
+        string title = _labelFormat.Replace("{0}", level.ToString());
+        ShowMessage(title + "\n<size=60%>" + _startMessage + "</size>", entranceFadeDuration);
+    }
+
+    public void ShowClear() => ShowMessage(_clearMessage, 0f);
+
+    public void ShowAllClear() => ShowMessage("ALL CLEAR", 0f);
+
+    private void ShowMessage(string message, float entranceFadeDuration)
     {
         if (_label == null || _group == null) return;
         CapturePosition();
         _sequence?.Kill();
-        // Replace a literal token so arbitrary Inspector text cannot cause format exceptions.
-        _label.text = _labelFormat.Replace("{0}", level.ToString());
+        _label.richText = true;
+        _label.text = message;
         _group.alpha = 0f;
         _group.blocksRaycasts = false;
         _group.interactable = false;

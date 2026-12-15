@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1001}
   - component: {fileID: 1002}
   - component: {fileID: 1003}
+  - component: {fileID: 791925000190390161}
   m_Layer: 0
   m_Name: PressurePlate
   m_TagString: Untagged
@@ -176,7 +177,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5032aa2050d140bbb1c3b21b09ba9710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GimmickModelVisual
-  _sourcePrefab: {fileID: 105372, guid: 96813c9f002664a49a7eecde95994b75, type: 3}
+  _sourcePrefab: {fileID: 0}
+  _resourceModelPath: PressurePlateFloorTile
   _part: 0
   _size: {x: 1, y: 1, z: 1}
   _center: {x: 0, y: 0, z: 0}
+--- !u!114 &791925000190390161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 764a73eb084c43cc9290a7d43873b299, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PressurePlateIndicator
+  _material: {fileID: 2100000, guid: 83323d10895144aeaf4b0520e255c0b7, type: 2}
+  _height: 0.09

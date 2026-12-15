@@ -13,6 +13,9 @@ GameObject:
   m_Layer: 0
   m_Name: SoundManager
   m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1001
 Transform:
@@ -21,11 +24,14 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36,13 +42,49 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc9e816d46e44e8b99bb426ab214f985, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  _titleBgm: {fileID: 0}
-  _gameBgm: {fileID: 0}
-  _uiClick: {fileID: 0}
-  _swordSwing: {fileID: 0}
-  _playerHit: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _titleBgm: {fileID: 8300000, guid: 6cfd9a9ef7e561d4995045661d26bf84, type: 3}
+  _titleBgmVolume: 1
+  _gameBgm: {fileID: 8300000, guid: 1b334576cffec1e4199acd15581ac7fe, type: 3}
+  _gameBgmVolume: 1
+  _battleBgm: {fileID: 8300000, guid: af327828efd754c42803a9034275cebc, type: 3}
+  _battleBgmVolume: 0.528
+  _bgmCrossfadeDuration: 1.25
+  _gameAmbience: {fileID: 8300000, guid: cac2de0662d0aca4cbff80fb54ac7b31, type: 3}
+  _gameAmbienceVolume: 0.25
+  _uiHover: {fileID: 8300000, guid: 03899403da88b9d46ab36d514c008987, type: 3}
+  _uiHoverVolume: 0.743
+  _uiClick: {fileID: 8300000, guid: 2f5cdcc2d67fbb94c925c0fe0ded00f0, type: 3}
+  _uiClickVolume: 0.764
+  _swordSwing: {fileID: 8300000, guid: e56927e6aa3a4ac46860a0f004fe1ed2, type: 3}
+  _swordSwingVolume: 0.25
+  _playerHit: {fileID: 8300000, guid: 29ebe0666b4b2b44a9ba1ea80cf8e932, type: 3}
+  _playerHitVolume: 1
+  _enemyHit: {fileID: 8300000, guid: 32622ff6d0128e546b0e419382002dee, type: 3}
+  _enemyHitVolume: 0.285
+  _enemyAttack: {fileID: 8300000, guid: 569116c9220394d47860dc78e35e8efd, type: 3}
+  _enemyAttackVolume: 1
+  _footstep: {fileID: 8300000, guid: cda532ecfe865264ba17e75b3672e6e2, type: 3}
+  _footstepVolume: 0.15
+  _jump: {fileID: 8300000, guid: c3deea5d6f4cbc0438e32bab40d96e66, type: 3}
+  _jumpVolume: 0.111
+  _switchOn: {fileID: 8300000, guid: 717262b4494141bcaa3c396ba2bbfc83, type: 3}
+  _switchOnVolume: 0.7
+  _pressurePlate: {fileID: 8300000, guid: e1ca4f7cf827d8946a5e56045e17f112, type: 3}
+  _pressurePlateVolume: 0.764
+  _boxBreak: {fileID: 8300000, guid: b16b09b397196af4796be84bc8573222, type: 3}
+  _boxBreakVolume: 0.333
+  _boxPush: {fileID: 8300000, guid: eb603f5871f14ac2b9ac80f14f7b914b, type: 3}
+  _boxPushVolume: 0.097
+  _doorOpen: {fileID: 8300000, guid: edc2beaffa6a55c4da9e116f1118995b, type: 3}
+  _doorOpenVolume: 0.2
+  _platformMove: {fileID: 8300000, guid: 2eaf03aeba330f24e83bd774742af656, type: 3}
+  _platformMoveVolume: 1
+  _goalReached: {fileID: 8300000, guid: 1d1256dd4fe806a4997e113cfbd98ca7, type: 3}
+  _goalReachedVolume: 1
+  _crystalPickup: {fileID: 8300000, guid: 59fe78326044451fb00294f927f27fbb, type: 3}
+  _crystalPickupVolume: 0.7
   _masterVolume: 1
   _bgmVolume: 0.6
   _seVolume: 0.8

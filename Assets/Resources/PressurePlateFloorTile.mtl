@@ -1,0 +1,30 @@
+newmtl dark
+Kd 0.395881 0.403027 0.41687
+Ks 0.2 0.2 0.2
+Ns 48
+illum 2
+
+newmtl walnut
+Kd 0.546854 0.436627 0.34919
+Ks 0.2 0.2 0.2
+Ns 45
+illum 2
+
+newmtl brass
+Kd 0.865042 0.761112 0.49561
+Ks 0.2 0.2 0.2
+Ns 68
+illum 2
+
+newmtl metal
+Kd 0.875606 0.886004 0.906332
+Ks 0.2 0.2 0.2
+Ns 66
+illum 2
+
+newmtl signal
+Kd 0.896244 0.410021 0.381092
+Ks 0.2 0.2 0.2
+Ns 58
+illum 2
+

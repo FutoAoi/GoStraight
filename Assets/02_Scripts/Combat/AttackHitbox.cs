@@ -124,6 +124,9 @@ public class AttackHitbox : MonoBehaviour
                 if (direction.sqrMagnitude < 0.0001f) direction = _owner.forward;
                 var info = new AttackHitInfo(damageable, position, direction.normalized);
                 damageable.TakeDamage(_damage);
+                if (_ownerCombat != null && damageable is Health enemyHealth && !enemyHealth.IsDead &&
+                    enemyHealth.TryGetComponent<EnemyMovement>(out var enemy))
+                    enemy.TrackAttacker(_owner);
                 if (_knockbackDistance > 0f && damageable is Component component)
                 {
                     var knockback = component.GetComponentInParent<IKnockbackReceiver>();

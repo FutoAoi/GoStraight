@@ -14,7 +14,7 @@ public static class UiFontAssets
         string path = folder + "/" + name + " SDF.asset";
         var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
         if (asset != null) return asset;
-        var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/00_InportAssets/" + source);
+        var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/00_InportAssets/Fonts/" + source);
         if (font == null) throw new System.InvalidOperationException("Missing UI font: " + source);
         if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
         if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/Resources", "UIFonts");

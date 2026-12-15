@@ -1235,9 +1235,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5032aa2050d140bbb1c3b21b09ba9710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GimmickModelVisual
-  _sourcePrefab: {fileID: 107586, guid: 84fb110a1f7914dcda0bac2733a6a949, type: 3}
+  _sourcePrefab: {fileID: 100000, guid: 2afe0ed8b33cf4d42b322c20a91a083b, type: 3}
+  _inactiveMaterial: {fileID: 2100000, guid: e0fa719f353ab4b46a34e0dcb178dc8a, type: 2}
+  _activeMaterial: {fileID: 2100000, guid: a314211b18ddd5440be94e4c4c2ae41e, type: 2}
   _part: 0
-  _size: {x: 1, y: 1, z: 1}
+  _size: {x: 0.6, y: 1, z: 0.6}
   _center: {x: 0, y: 0, z: 0}
 --- !u!1 &2050
 GameObject:

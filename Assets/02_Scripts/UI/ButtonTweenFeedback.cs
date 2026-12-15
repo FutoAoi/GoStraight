@@ -1,5 +1,6 @@
 using DG.Tweening;
 using UnityEngine;
+using VContainer;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -7,6 +8,11 @@ using UnityEngine.UI;
 public sealed class ButtonTweenFeedback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
     IPointerDownHandler, IPointerUpHandler, ISelectHandler, IDeselectHandler, ISubmitHandler
 {
+    private SoundManager _sound;
+
+    [Inject]
+    private void Construct(SoundManager sound) => _sound = sound;
+
     [SerializeField, Min(1f)] private float _selectedScale = 1.06f;
     [SerializeField, Range(.5f, 1f)] private float _pressedScale = .95f;
     [SerializeField, Min(0f)] private float _floatPixels = 3f;
@@ -64,9 +70,19 @@ public sealed class ButtonTweenFeedback : MonoBehaviour, IPointerEnterHandler, I
             _rect.localRotation = _rotation * Quaternion.Euler(0f, 0f, wave * _tiltDegrees);
         }, 1f, _loopDuration).SetEase(Ease.Linear).SetLoops(-1).SetUpdate(true);
     }
-    public void OnPointerEnter(PointerEventData e) { _hovered = true; Refresh(); }
+    public void OnPointerEnter(PointerEventData e)
+    {
+        if (!_hovered && _button.IsInteractable()) _sound?.PlayUiHover();
+        _hovered = true;
+        Refresh();
+    }
     public void OnPointerExit(PointerEventData e) { _hovered = false; _pressed = false; Refresh(); }
-    public void OnSelect(BaseEventData e) { _selected = true; Refresh(); }
+    public void OnSelect(BaseEventData e)
+    {
+        if (!_selected && !_hovered && _button.IsInteractable()) _sound?.PlayUiHover();
+        _selected = true;
+        Refresh();
+    }
     public void OnDeselect(BaseEventData e) { _selected = false; _pressed = false; Refresh(); }
     public void OnPointerDown(PointerEventData e)
     {

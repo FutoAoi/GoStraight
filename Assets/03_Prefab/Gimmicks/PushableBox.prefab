@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 1006}
   - component: {fileID: 1007}
   - component: {fileID: 4341250697587220360}
+  - component: {fileID: 5353742998598186532}
   m_Layer: 0
   m_Name: PushableBox
   m_TagString: Untagged
@@ -190,3 +191,17 @@ MonoBehaviour:
   _part: 0
   _size: {x: 1, y: 1, z: 1}
   _center: {x: 0, y: 0, z: 0}
+--- !u!114 &5353742998598186532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3ce3e35d94b3644be9ab5b6da080ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Targetable
+  _aimPoint: {fileID: 1001}
+  _canTarget: 1

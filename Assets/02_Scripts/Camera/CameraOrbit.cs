@@ -1,9 +1,20 @@
 using UnityEngine;
+using VContainer;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
 public class CameraOrbit : MonoBehaviour
 {
+    private UnityUiSession _session;
+    private FadeManager _fade;
+
+    [Inject]
+    private void Construct(UnityUiSession session, FadeManager fade)
+    {
+        _session = session;
+        _fade = fade;
+    }
+
     [SerializeField] private Transform _target;
     [SerializeField] private InputActionReference _lookAction;
     [SerializeField] private Vector3 _targetOffset = new Vector3(0f, 1.5f, 0f); // 注視点(頭の高さ)
@@ -74,7 +85,7 @@ public class CameraOrbit : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_target == null || GameMenuController.IsGamePaused) return;
+        if (_target == null || _session?.IsPaused == true) return;
 
         Transform lockTarget = _lockOn != null ? _lockOn.CurrentTarget : null;
 
@@ -97,7 +108,7 @@ public class CameraOrbit : MonoBehaviour
                 _yaw = Mathf.MoveTowardsAngle( _yaw, targetYaw, _lockOnTurnSpeed * Time.deltaTime);
             }
         }
-        else if (!FadeManager.IsBusy)
+        else if (_fade?.IsTransitioning != true)
         {
             InputAction lookAction = _lookAction.action;
             Vector2 look = lookAction.ReadValue<Vector2>();

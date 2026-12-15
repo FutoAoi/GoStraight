@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 9002}
   - component: {fileID: 9003}
   - component: {fileID: 9004}
+  - component: {fileID: 9005}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -192,7 +193,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -256,6 +257,68 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &9005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c46ac477ae4747fead6a4ed02ba0cd48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TitleCrystalDisplay
+  _backdropShader: {fileID: 4800000, guid: 7b26af2661304b2ea80808917caf3c72, type: 3}
+--- !u!1 &9100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9101}
+  - component: {fileID: 9102}
+  m_Layer: 0
+  m_Name: SceneLifetimeScope
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 156907d0162c4644b047bff5c4769f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneLifetimeScope
+  parentReference:
+    TypeName: 
+  autoRun: 1
+  autoInjectGameObjects: []
+  _showOpening: 1
 --- !u!1001 &870000000000003001
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -292,26 +355,118 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1008, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_Color.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1012, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_isOrthographic
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1012, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
       objectReference: {fileID: 12800000, guid: 824edd81c830d8e49b6ee705347a8537, type: 3}
+    - target: {fileID: 1012, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294965982
+      objectReference: {fileID: 0}
+    - target: {fileID: 1012, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1012, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_ActiveFontFeatures.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1016, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_isOrthographic
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1016, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
       objectReference: {fileID: 12800000, guid: 824edd81c830d8e49b6ee705347a8537, type: 3}
+    - target: {fileID: 1016, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294104658
+      objectReference: {fileID: 0}
+    - target: {fileID: 1016, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1016, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_ActiveFontFeatures.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1025, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_isOrthographic
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1025, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
       objectReference: {fileID: 12800000, guid: 824edd81c830d8e49b6ee705347a8537, type: 3}
+    - target: {fileID: 1025, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294964704
+      objectReference: {fileID: 0}
+    - target: {fileID: 1025, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1025, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_ActiveFontFeatures.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1034, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_isOrthographic
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1034, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
       objectReference: {fileID: 12800000, guid: 824edd81c830d8e49b6ee705347a8537, type: 3}
+    - target: {fileID: 1034, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294964704
+      objectReference: {fileID: 0}
+    - target: {fileID: 1034, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1034, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_ActiveFontFeatures.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1038, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_Color.a
+      value: 0.53333336
+      objectReference: {fileID: 0}
+    - target: {fileID: 1043, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.14901961
+      objectReference: {fileID: 0}
+    - target: {fileID: 1043, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_isOrthographic
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1043, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
       objectReference: {fileID: 12800000, guid: 824edd81c830d8e49b6ee705347a8537, type: 3}
+    - target: {fileID: 1043, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 654308832
+      objectReference: {fileID: 0}
+    - target: {fileID: 1043, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1043, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
+      propertyPath: m_ActiveFontFeatures.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1051, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
       propertyPath: m_FontData.m_Font
       value: 
@@ -357,23 +512,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f6cadf9d07304fbfb7d27904e3d81a72, type: 3}
---- !u!1001 &870000000000003002
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications: []
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 459e0f6c3e3a4e2f9eaeef6c5a0087c0, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 9001}
   - {fileID: 870000000000003001}
-  - {fileID: 870000000000003002}
+  - {fileID: 9101}

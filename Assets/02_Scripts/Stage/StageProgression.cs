@@ -20,11 +20,21 @@ public class StageProgression : MonoBehaviour
     private StageDefinition _currentStage;
     private PlayerPlacement _playerPlacement;
     private IObjectResolver _resolver;
+    private SoundManager _sound;
+    private FadeManager _fade;
+    private OpeningAnnouncement _announcement;
+    private CrystalPickupView _crystalPickupView;
+    private int _crystalsCollected;
+    private int _crystalTotal;
 
     [Inject]
-    public void Construct(IObjectResolver resolver)
+    public void Construct(IObjectResolver resolver, SoundManager sound, FadeManager fade,
+        OpeningAnnouncement announcement)
     {
         _resolver = resolver;
+        _sound = sound;
+        _fade = fade;
+        _announcement = announcement;
     }
 
     public void GenerateNext()
@@ -32,7 +42,7 @@ public class StageProgression : MonoBehaviour
         if (IsTransitioning) return;
         // A title->game scene load already owns the fade. Build beneath that cover
         // instead of trying to start a second fade (which would reject the request).
-        if (_currentStage == null && FadeManager.IsBusy && CanGenerate())
+        if (_currentStage == null && _fade.IsTransitioning && CanGenerate())
         {
             IsTransitioning = true;
             GenerateNextImmediate();
@@ -50,7 +60,7 @@ public class StageProgression : MonoBehaviour
 
     private IEnumerator FinishSceneEntrance(PlayerTransitionController controller)
     {
-        try { while (FadeManager.IsBusy) yield return null; }
+        try { while (_fade.IsTransitioning) yield return null; }
         finally
         {
             if (controller != null) controller.End();
@@ -61,15 +71,45 @@ public class StageProgression : MonoBehaviour
     public bool TransitionToNext(Vector3? walkDestination = null, float walkSpeed = 5f,
         float walkBeforeFade = 0.6f)
     {
-        if (IsTransitioning || !CanGenerate()) return false;
-        var fade = FadeManager.Instance;
-        if (fade.IsTransitioning) return false;
+        if (IsTransitioning) return false;
+        bool allClear = _currentStage != null && _currentStageNumber == StageDatas.Count;
+        if (!allClear && !CanGenerate()) return false;
+        if (_fade.IsTransitioning) return false;
         bool firstStage = _currentStage == null;
+        var levelViews = FindObjectsByType<RoomLevelView>();
+        float delayBeforeFade = !firstStage && walkDestination.HasValue ? walkBeforeFade : 0f;
+        if (!firstStage)
+            foreach (var view in levelViews)
+                if (view.gameObject.scene == gameObject.scene)
+                    delayBeforeFade = Mathf.Max(delayBeforeFade, view.ClearDisplayDuration);
         var controller = _player.GetComponent<PlayerTransitionController>();
         if (controller == null) controller = _player.gameObject.AddComponent<PlayerTransitionController>();
         IsTransitioning = true;
         controller.Begin(walkDestination ?? _player.position, walkDestination.HasValue ? walkSpeed : 0f);
-        bool started = fade.Transition(() =>
+        bool started = allClear
+            ? _fade.LoadScene("TitleScene", _fadeOutDuration, _fadeInDuration,
+                cover => PlayClearSequence(cover, controller), delayBeforeFade, FinishTransition)
+            : _fade.Transition(EnterNextStage, firstStage ? 0f : _fadeOutDuration,
+                _fadeInDuration, delayBeforeFade, FinishTransition);
+        if (!started)
+        {
+            FinishTransition();
+            return false;
+        }
+        if (!firstStage)
+        {
+            if (_player.TryGetComponent<Health>(out var health)) health.RestoreFullHealth();
+            _sound.PlayGoalReached();
+            foreach (var view in levelViews)
+            {
+                if (view.gameObject.scene != gameObject.scene) continue;
+                if (allClear) view.ShowAllClear();
+                else view.ShowClear();
+            }
+        }
+        return true;
+
+        void EnterNextStage()
         {
             if (controller != null) controller.StopWalking();
             if (this != null)
@@ -84,18 +124,28 @@ public class StageProgression : MonoBehaviour
                         _entranceRunSpeed);
                 }
             }
-        }, firstStage ? 0f : _fadeOutDuration, _fadeInDuration,
-            !firstStage && walkDestination.HasValue ? walkBeforeFade : 0f, () =>
+        }
+
+        void FinishTransition()
         {
             if (controller != null) controller.End();
             if (this != null) IsTransitioning = false;
-        });
-        if (!started)
-        {
-            controller.End();
-            IsTransitioning = false;
         }
-        return started;
+    }
+
+    private IEnumerator PlayClearSequence(RectTransform cover, PlayerTransitionController controller)
+    {
+        if (controller != null) controller.StopWalking();
+        _sound.StopBgm();
+        return _announcement.PlayClear(cover, _crystalsCollected, _crystalTotal);
+    }
+
+    private void OnCrystalCollected()
+    {
+        _crystalsCollected++;
+        _sound.PlayCrystalPickup();
+        if (_crystalPickupView == null) _crystalPickupView = CrystalPickupView.Create(transform);
+        _crystalPickupView.Show(_crystalsCollected, _crystalTotal);
     }
 
     private bool CanGenerate()
@@ -109,10 +159,21 @@ public class StageProgression : MonoBehaviour
 
     private void GenerateNextImmediate()
     {
+        if (_currentStageNumber == 0)
+        {
+            foreach (var stage in StageDatas)
+            {
+                if (stage == null) continue;
+                foreach (var crystal in stage.GetComponentsInChildren<CollectibleCrystal>())
+                    if (crystal.enabled) _crystalTotal++;
+            }
+        }
         _currentStage?.Discard();
         // 子の敵やPresenterにも、同じコンテナから依存先を注入する。
         _currentStage = _resolver.Instantiate(StageDatas[_currentStageNumber]);
         _currentStage.Initialize(this);
+        foreach (var crystal in _currentStage.GetComponentsInChildren<CollectibleCrystal>())
+            if (crystal.enabled) crystal.Initialize(_player, OnCrystalCollected);
         // 初回のみ組み立てる。Inspectorの既存の_player参照を利用する。
         if (_playerPlacement == null)
             _playerPlacement = new PlayerPlacement(_player);
@@ -122,10 +183,5 @@ public class StageProgression : MonoBehaviour
             if (levelView.gameObject.scene == gameObject.scene)
                 levelView.Show(_currentStage.GetRoomLevel(_currentStageNumber + 1), _fadeInDuration);
         _currentStageNumber++;
-        //クリア判定作る予定
-        if(_currentStageNumber >= StageDatas.Count)
-        {
-            _currentStageNumber = StageDatas.Count - 1;
-        }
     }
 }

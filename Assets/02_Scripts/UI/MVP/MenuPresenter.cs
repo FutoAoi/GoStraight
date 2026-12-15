@@ -109,6 +109,7 @@ public sealed class MenuPresenter : IDisposable
     {
         if (Blocked) return;
         _audio.SaveSettings();
+        _audio.PlayClick();
         _session.Quit();
     }
     public void Dispose()

@@ -9,43 +9,22 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class FadeManager : MonoBehaviour
 {
-    private static FadeManager _instance;
     private CanvasGroup _cover;
     public bool IsTransitioning { get; private set; }
-    public static bool IsBusy => _instance != null && _instance.IsTransitioning;
-
-    public static FadeManager Instance
-    {
-        get
-        {
-            if (_instance == null)
-                _instance = FindAnyObjectByType<FadeManager>();
-            if (_instance == null)
-                _instance = new GameObject("FadeManager").AddComponent<FadeManager>();
-            return _instance;
-        }
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => _instance = null;
-
-    private void Awake()
-    {
-        if (_instance != null && _instance != this) { Destroy(gameObject); return; }
-        _instance = this;
-        transform.SetParent(null);
-        DontDestroyOnLoad(gameObject);
-        CreateCover();
-    }
+    private void Awake() => CreateCover();
 
     private void CreateCover()
     {
         var root = new GameObject("Fade Overlay", typeof(RectTransform), typeof(Canvas),
-            typeof(CanvasGroup), typeof(GraphicRaycaster));
+            typeof(CanvasGroup), typeof(CanvasScaler), typeof(GraphicRaycaster));
         root.transform.SetParent(transform, false);
         var canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = short.MaxValue;
+        var scaler = root.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = .5f;
         _cover = root.GetComponent<CanvasGroup>();
         _cover.alpha = 0f;
         _cover.blocksRaycasts = false;
@@ -75,14 +54,15 @@ public sealed class FadeManager : MonoBehaviour
         return true;
     }
 
-    public bool LoadScene(string sceneName, float fadeOut = 0.6f, float fadeIn = 0.6f)
+    public bool LoadScene(string sceneName, float fadeOut = 0.6f, float fadeIn = 0.6f,
+        Func<RectTransform, IEnumerator> beforeLoad = null, float delay = 0f, Action onFinished = null)
     {
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
             Debug.LogError($"Scene '{sceneName}' is not available in the Build Profile.", this);
             return false;
         }
-        return RunTransition(() => LoadSceneRoutine(sceneName), fadeOut, fadeIn);
+        return RunTransition(() => LoadSceneRoutine(sceneName, beforeLoad), fadeOut, fadeIn, delay, onFinished);
     }
 
     // FadeOut covers the screen; FadeIn reveals it. Both use unscaled time.
@@ -173,11 +153,11 @@ public sealed class FadeManager : MonoBehaviour
     }
 
     private static IEnumerator InvokeAction(Action action) { action?.Invoke(); yield break; }
-    private static IEnumerator LoadSceneRoutine(string sceneName)
+    private IEnumerator LoadSceneRoutine(string sceneName, Func<RectTransform, IEnumerator> beforeLoad)
     {
+        if (beforeLoad != null) yield return beforeLoad((RectTransform)_cover.transform);
         var loading = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
         if (loading != null) yield return loading;
     }
 
-    private void OnDestroy() { if (_instance == this) _instance = null; }
 }

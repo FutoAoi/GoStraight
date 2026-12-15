@@ -36,6 +36,13 @@ public class Health : MonoBehaviour, IDamageable
         if (died) Died?.Invoke();
     }
 
+    public void RestoreFullHealth()
+    {
+        if (IsDead || CurrentHealth == MaxHealth) return;
+        CurrentHealth = MaxHealth;
+        HealthChanged?.Invoke(CurrentHealth, MaxHealth);
+    }
+
     public void Initialize(int maxHealth)
     {
         _maxHealth = Mathf.Max(1, maxHealth);

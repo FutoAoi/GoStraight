@@ -1,7 +1,13 @@
 using UnityEngine;
+using VContainer;
 
 public class StageGoal : MonoBehaviour
 {
+    private IObjectResolver _resolver;
+
+    [Inject]
+    private void Construct(IObjectResolver resolver) => _resolver = resolver;
+
     [Header("Automatic goal door")]
     [SerializeField] private Transform _leftPanel;
     [SerializeField] private Transform _rightPanel;
@@ -33,7 +39,11 @@ public class StageGoal : MonoBehaviour
     {
         if (panel == null) return null;
         var door = panel.GetComponent<SlidingDoor>();
-        if (door == null) door = panel.gameObject.AddComponent<SlidingDoor>();
+        if (door == null)
+        {
+            door = panel.gameObject.AddComponent<SlidingDoor>();
+            _resolver?.Inject(door);
+        }
         Vector3 localOffset = panel.parent != null
             ? panel.parent.InverseTransformVector(worldOffset) : worldOffset;
         door.ConfigureOpening(localOffset, _doorSpeed);
